@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE — Training Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080809;
+  --surface: #0f0f12;
+  --card: #131317;
+  --border: #1c1c22;
+  --border2: #252530;
+  --text: #eeeef0;
+  --muted: #4a4a5a;
+  --muted2: #6a6a7a;
+  --accent: #c8ff00;
+  --accent-dim: rgba(200,255,0,0.12);
+  --red: #ff3d3d;
+  --orange: #ff7a1a;
+  --blue: #3da9ff;
+  --purple: #a855f7;
+  --teal: #00d4aa;
+  --yellow: #ffd60a;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ── Noise texture ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none; z-index:0;
+}
+
+/* ── Nav ── */
+nav {
+  position: sticky; top:0; z-index:100;
+  background: rgba(8,8,9,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 58px;
+}
+
+.nav-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 26px; font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.nav-right {
+  display: flex; align-items: center; gap: 20px;
+}
+
+.nav-stat {
+  display: flex; flex-direction: column; align-items: flex-end;
+  line-height: 1.2;
+}
+.nav-stat-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 800;
+  color: var(--accent);
+}
+.nav-stat-label { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+.global-progress-bar {
+  position: fixed; top: 57px; left: 0; right: 0;
+  height: 2px; background: var(--border);
+  z-index: 99;
+}
+.global-progress-fill {
+  height: 100%; background: var(--accent);
+  width: 0%; transition: width 0.5s cubic-bezier(0.34,1.2,0.64,1);
+  box-shadow: 0 0 16px var(--accent);
+}
+
+/* ── Hero ── */
+.hero {
+  position: relative; z-index:1;
+  padding: 80px 24px 60px;
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: end; gap: 40px;
+}
+
+@media (max-width: 640px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-stats { display: none; }
+}
+
+.hero-eyebrow {
+  font-size: 11px; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--accent);
+  font-weight: 600; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.hero-eyebrow::before {
+  content:''; display:inline-block;
+  width:20px; height:1px; background:var(--accent);
+}
+
+.hero h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(64px, 10vw, 120px);
+  font-weight: 900; line-height: 0.86;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.hero h1 .dim { color: var(--muted); }
+.hero h1 .bright { color: var(--text); }
+
+.hero-sub {
+  margin-top: 20px; font-size: 15px;
+  color: var(--muted2); font-weight: 300;
+  max-width: 440px; line-height: 1.7;
+}
+
+.hero-cta {
+  margin-top: 32px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+
+.btn-primary {
+  background: var(--accent); color: #000;
+  border: none; padding: 13px 28px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border-radius: 6px; cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(200,255,0,0.25);
+}
+
+.btn-ghost {
+  background: transparent; color: var(--muted2);
+  border: 1px solid var(--border2); padding: 12px 24px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  border-radius: 6px; cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--muted2); }
+
+/* Hero stats panel */
+.hero-stats {
+  display: flex; flex-direction: column; gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 20px 24px;
+  background: var(--surface);
+  min-width: 180px;
+}
+.hs-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.hs-row:last-child { border-bottom: none; }
+.hs-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.hs-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 800; color: var(--text);
+}
+
+/* ── Divider ── */
+.divider {
+  border: none; border-top: 1px solid var(--border);
+  max-width: 1100px; margin: 0 auto;
+}
+
+/* ── Section label ── */
+.section-label {
+  max-width: 1100px; margin: 0 auto;
+  padding: 48px 24px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.section-label h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--muted2);
+}
+.section-label .sl-line {
+  flex: 1; height: 1px; background: var(--border); margin-left: 20px;
+}
+
+/* ── Program grid ── */
+.program-grid {
+  max-width: 1100px; margin: 0 auto;
+  padding: 0 24px 60px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* ── Workout card ── */
+.workout-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: pointer;
+  position: relative;
+}
+.workout-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-2px);
+}
+.workout-card.expanded { border-color: var(--border2); }
+
+.card-header {
+  padding: 20px 20px 16px;
+  display: flex; align-items: flex-start; gap: 14px;
+  position: relative;
+}
+
+.card-icon-wrap {
+  width: 46px; height: 46px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+
+.card-meta { flex: 1; }
+
+.card-category {
+  font-size: 10px; letter-spacing: 0.2em;
+  text-transform: uppercase; font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px; font-weight: 800;
+  letter-spacing: 0.03em; line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.card-desc {
+  font-size: 12px; color: var(--muted2);
+  margin-top: 6px; line-height: 1.5;
+}
+
+.card-badges {
+  display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap;
+}
+.badge {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 3px 9px;
+  border-radius: 99px; border: 1px solid;
+}
+
+.card-progress {
+  padding: 0 20px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.cp-bar {
+  flex: 1; height: 3px; background: var(--border);
+  border-radius: 99px; overflow: hidden;
+}
+.cp-fill {
+  height: 100%; border-radius: 99px;
+  transition: width 0.4s cubic-bezier(0.34,1.2,0.64,1);
+}
+.cp-label { font-size: 11px; color: var(--muted); min-width: 36px; text-align: right; font-weight: 600; }
+
+.card-toggle {
+  display: flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  border-radius: 99px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted);
+  font-size: 14px; cursor: pointer; flex-shrink: 0;
+  transition: background 0.15s, color 0.15s, transform 0.2s;
+  align-self: center;
+}
+.workout-card.expanded .card-toggle { transform: rotate(180deg); }
+
+/* Exercises list */
+.exercises {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+  border-top: 1px solid transparent;
+}
+.workout-card.expanded .exercises {
+  max-height: 1200px;
+  border-top-color: var(--border);
+}
+
+.exercise-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+  background: transparent;
+  border-left: none; border-right: none;
+  width: 100%; text-align: left;
+  font-family: 'Barlow', sans-serif;
+  position: relative;
+}
+.exercise-item:last-child { border-bottom: none; }
+.exercise-item:hover { background: rgba(255,255,255,0.02); }
+.exercise-item.done { opacity: 0.45; }
+.exercise-item.done .ex-name { text-decoration: line-through; color: var(--muted); }
+
+.ex-check {
+  width: 22px; height: 22px;
+  border-radius: 6px; border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.15s;
+  font-size: 11px; font-weight: 800; color: #000;
+}
+
+.ex-info { flex: 1; }
+.ex-name { font-size: 13px; font-weight: 500; color: #ccc; line-height: 1.2; }
+.ex-detail { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.ex-tag {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 0.05em; padding: 3px 8px;
+  border-radius: 99px; background: var(--border);
+  color: var(--muted2); white-space: nowrap;
+}
+
+/* ── Weekly schedule ── */
+.schedule-wrap {
+  max-width: 1100px; margin: 0 auto;
+  padding: 0 24px 60px;
+}
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .schedule-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 400px) {
+  .schedule-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+.day-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 12px;
+  text-align: center; cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.day-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.day-card.rest { opacity: 0.5; }
+.day-card.complete { border-color: var(--accent); }
+
+.day-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--muted2); margin-bottom: 8px;
+}
+.day-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 800;
+  text-transform: uppercase; line-height: 1.1;
+}
+.day-dot {
+  width: 6px; height: 6px;
+  border-radius: 99px; background: var(--border2);
+  margin: 8px auto 0;
+}
+.day-card.complete .day-dot { background: var(--accent); }
+
+/* ── Tips section ── */
+.tips-grid {
+  max-width: 1100px; margin: 0 auto;
+  padding: 0 24px 80px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.tip-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px 18px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+.tip-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.tip-body { font-size: 12px; color: var(--muted2); line-height: 1.6; }
+
+/* ── Footer ── */
+footer {
+  border-top: 1px solid var(--border);
+  text-align: center; padding: 28px 24px;
+  font-size: 12px; color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+/* ── Completion flash ── */
+.flash-overlay {
+  position: fixed; inset: 0;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0; z-index: 999;
+}
+.flash-overlay.active { animation: flashAnim 0.8s ease forwards; }
+
+@keyframes flashAnim {
+  0%   { opacity: 0; }
+  15%  { opacity: 0.12; }
+  100% { opacity: 0; }
+}
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.fade-up { animation: fadeUp 0.5s ease both; }
+.fade-up-1 { animation: fadeUp 0.5s 0.05s ease both; }
+.fade-up-2 { animation: fadeUp 0.5s 0.10s ease both; }
+.fade-up-3 { animation: fadeUp 0.5s 0.15s ease both; }
+.fade-up-4 { animation: fadeUp 0.5s 0.20s ease both; }
+.fade-up-5 { animation: fadeUp 0.5s 0.25s ease both; }
+</style>
+</head>
+<body>
+
+<div class="flash-overlay" id="flashOverlay"></div>
+
+<!-- Nav -->
+<nav>
+  <a class="nav-logo" href="#">FORGE</a>
+  <div class="nav-right">
+    <div class="nav-stat">
+      <span class="nav-stat-val" id="navDone">0</span>
+      <span class="nav-stat-label">Completed</span>
+    </div>
+    <div class="nav-stat">
+      <span class="nav-stat-val" id="navPct">0%</span>
+      <span class="nav-stat-label">Progress</span>
+    </div>
+  </div>
+</nav>
+
+<div class="global-progress-bar">
+  <div class="global-progress-fill" id="globalFill"></div>
+</div>
+
+<!-- Hero -->
+<section class="hero fade-up">
+  <div>
+    <div class="hero-eyebrow">Complete Training Program</div>
+    <h1>
+      <span class="dim">BUILD</span><br>
+      <span class="bright">YOUR</span><br>
+      <span class="dim">BODY</span>
+    </h1>
+    <p class="hero-sub">A full 5-day training split covering strength, hypertrophy, cardio, and recovery. Track every set, every rep, every day.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('programs').scrollIntoView({behavior:'smooth'})">Start Training ↓</button>
+      <button class="btn-ghost" onclick="resetAll()">Reset All</button>
+    </div>
+  </div>
+  <div class="hero-stats fade-up-1">
+    <div class="hs-row">
+      <span class="hs-label">Workouts</span>
+      <span class="hs-val" id="hsWorkouts">8</span>
+    </div>
+    <div class="hs-row">
+      <span class="hs-label">Exercises</span>
+      <span class="hs-val" id="hsExercises">0</span>
+    </div>
+    <div class="hs-row">
+      <span class="hs-label">Days / Week</span>
+      <span class="hs-val">5</span>
+    </div>
+    <div class="hs-row">
+      <span class="hs-label">Level</span>
+      <span class="hs-val" style="color:var(--orange)">INT</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- Weekly Schedule -->
+<div class="section-label fade-up-2">
+  <h2>Weekly Schedule</h2>
+  <div class="sl-line"></div>
+</div>
+
+<div class="schedule-wrap fade-up-3">
+  <div class="schedule-grid" id="scheduleGrid"></div>
+</div>
+
+<hr class="divider">
+
+<!-- Workout Programs -->
+<div class="section-label fade-up-4" id="programs">
+  <h2>Training Blocks</h2>
+  <div class="sl-line"></div>
+</div>
+
+<div class="program-grid fade-up-5" id="programGrid"></div>
+
+<hr class="divider">
+
+<!-- Tips -->
+<div class="section-label">
+  <h2>Performance Tips</h2>
+  <div class="sl-line"></div>
+</div>
+
+<div class="tips-grid">
+  <div class="tip-card">
+    <div class="tip-icon">🥩</div>
+    <div><div class="tip-title">Protein Every Meal</div><div class="tip-body">Aim for 0.8–1g of protein per pound of bodyweight daily. Prioritize whole sources: chicken, beef, eggs, fish.</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">💧</div>
+    <div><div class="tip-title">Hydration</div><div class="tip-body">Drink at least 3–4L of water daily. Dehydration reduces strength output by up to 10%.</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">😴</div>
+    <div><div class="tip-title">Sleep 8–9 Hours</div><div class="tip-body">Muscle is built during recovery, not in the gym. Prioritize sleep above all else for maximum gains.</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">📈</div>
+    <div><div class="tip-title">Progressive Overload</div><div class="tip-body">Add small weight or an extra rep each week. Consistent progression is the #1 driver of strength and size.</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🧠</div>
+    <div><div class="tip-title">Mind-Muscle Connection</div><div class="tip-body">Focus on the muscle being worked, not just moving the weight. Slow controlled reps > sloppy heavy reps.</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🔥</div>
+    <div><div class="tip-title">Warm Up Properly</div><div class="tip-body">5–10 min light cardio + dynamic stretching before every session. Cold muscles tear. Don't skip it.</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">⏱️</div>
+    <div><div class="tip-title">Rest Between Sets</div><div class="tip-body">60–90 sec for hypertrophy. 2–3 min for strength movements. Don't rush — recovery between sets matters.</div></div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-icon">🚫</div>
+    <div><div class="tip-title">No Ego Lifting</div><div class="tip-body">Use weights you can control through full range of motion. Partial reps with too much weight builds nothing.</div></div>
+  </div>
+</div>
+
+<footer>FORGE &mdash; Built to train. Track every rep, every day.</footer>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────
+const WORKOUTS = [
+  {
+    id: "chest",
+    category: "Push Day",
+    title: "Chest & Triceps",
+    desc: "Heavy pressing movements paired with isolation work for maximum upper body push volume.",
+    icon: "🏋️",
+    color: "#ff3d3d",
+    badges: ["Strength","Hypertrophy"],
+    day: "MON",
+    exercises: [
+      { id:"ch1", name:"Barbell Bench Press", detail:"Primary compound push movement", tag:"4×6–8" },
+      { id:"ch2", name:"Incline Dumbbell Press", detail:"Upper chest emphasis", tag:"3×10–12" },
+      { id:"ch3", name:"Cable Chest Flys", detail:"Constant tension throughout", tag:"3×12–15" },
+      { id:"ch4", name:"Dips (Chest Focus)", detail:"Lean forward, elbows wide", tag:"3×10–12" },
+      { id:"ch5", name:"Close-Grip Bench Press", detail:"Tricep overload", tag:"3×8–10" },
+      { id:"ch6", name:"Tricep Rope Pushdown", detail:"Full extension at bottom", tag:"3×12–15" },
+      { id:"ch7", name:"Overhead Tricep Extension", detail:"Dumbbell or cable", tag:"3×10–12" },
+      { id:"ch8", name:"Push-ups Burnout", detail:"To failure, bodyweight", tag:"2×Fail" },
+    ]
+  },
+  {
+    id: "back",
+    category: "Pull Day",
+    title: "Back & Biceps",
+    desc: "Compound pulls and row variations for a thick, wide back, finished with bicep isolation.",
+    icon: "🦅",
+    color: "#3da9ff",
+    badges: ["Strength","Width"],
+    day: "TUE",
+    exercises: [
+      { id:"bk1", name:"Deadlift", detail:"Hip hinge, flat back, full lockout", tag:"4×4–6" },
+      { id:"bk2", name:"Pull-ups / Lat Pulldown", detail:"Wide grip, full stretch at top", tag:"4×8–12" },
+      { id:"bk3", name:"Bent-Over Barbell Row", detail:"Retract scapula, drive elbows back", tag:"3×8–10" },
+      { id:"bk4", name:"Seated Cable Row", detail:"Chest up, squeeze at peak", tag:"3×10–12" },
+      { id:"bk5", name:"Single-Arm Dumbbell Row", detail:"Full range, no twisting", tag:"3×10–12" },
+      { id:"bk6", name:"Face Pulls", detail:"External rotation, rear delts", tag:"3×15–20" },
+      { id:"bk7", name:"Barbell Curl", detail:"Strict form, no swinging", tag:"3×10–12" },
+      { id:"bk8", name:"Hammer Curl", detail:"Neutral grip, brachialis focus", tag:"3×10" },
+      { id:"bk9", name:"Incline Dumbbell Curl", detail:"Full stretch on the way down", tag:"2×12" },
+    ]
+  },
+  {
+    id: "legs",
+    category: "Leg Day",
+    title: "Legs & Glutes",
+    desc: "The most important session of the week. Full lower body development from quads to hamstrings.",
+    icon: "🦵",
+    color: "#c8ff00",
+    badges: ["Power","Hypertrophy"],
+    day: "WED",
+    exercises: [
+      { id:"lg1", name:"Barbell Back Squat", detail:"Depth below parallel, brace core", tag:"4×6–8" },
+      { id:"lg2", name:"Romanian Deadlift", detail:"Hamstring stretch, soft knees", tag:"3×10–12" },
+      { id:"lg3", name:"Leg Press", detail:"Feet high & wide for glutes", tag:"3×12–15" },
+      { id:"lg4", name:"Walking Lunges", detail:"Long stride, knee over toe", tag:"3×12 each" },
+      { id:"lg5", name:"Leg Curl (Lying)", detail:"Full range, slow eccentric", tag:"3×12–15" },
+      { id:"lg6", name:"Leg Extension", detail:"Squeeze quad at top", tag:"3×15" },
+      { id:"lg7", name:"Hip Thrust (Barbell)", detail:"Full hip extension, pause at top", tag:"3×12" },
+      { id:"lg8", name:"Standing Calf Raise", detail:"Full range, slow reps", tag:"4×15–20" },
+      { id:"lg9", name:"Seated Calf Raise", detail:"Soleus emphasis", tag:"3×15–20" },
+    ]
+  },
+  {
+    id: "shoulders",
+    category: "Push Day B",
+    title: "Shoulders & Traps",
+    desc: "Overhead pressing and lateral work for wide, capped shoulders and a powerful upper back.",
+    icon: "🎯",
+    color: "#ff7a1a",
+    badges: ["Width","Definition"],
+    day: "THU",
+    exercises: [
+      { id:"sh1", name:"Overhead Press (Barbell)", detail:"Full lock out, no excessive lean", tag:"4×6–8" },
+      { id:"sh2", name:"Dumbbell Lateral Raises", detail:"Slight lean, lead with elbows", tag:"4×12–15" },
+      { id:"sh3", name:"Arnold Press", detail:"Full rotation, palms face in at bottom", tag:"3×10–12" },
+      { id:"sh4", name:"Cable Lateral Raise", detail:"Constant tension version", tag:"3×12–15" },
+      { id:"sh5", name:"Rear Delt Fly (Bent Over)", detail:"Elbows slightly bent, squeeze back", tag:"3×15" },
+      { id:"sh6", name:"Upright Row", detail:"Cable or barbell, elbows above wrists", tag:"3×10–12" },
+      { id:"sh7", name:"Barbell Shrug", detail:"Full elevation, 1 sec pause", tag:"3×15" },
+      { id:"sh8", name:"Dumbbell Front Raise", detail:"Alternate arms, controlled pace", tag:"2×12" },
+    ]
+  },
+  {
+    id: "arms",
+    category: "Arms Day",
+    title: "Arms & Forearms",
+    desc: "Dedicated bicep, tricep, and forearm work for sleeve-filling arm development.",
+    icon: "💪",
+    color: "#a855f7",
+    badges: ["Isolation","Pump"],
+    day: "FRI",
+    exercises: [
+      { id:"ar1", name:"EZ Bar Curl", detail:"Supinated grip, full stretch", tag:"4×10–12" },
+      { id:"ar2", name:"Skull Crushers", detail:"EZ bar, keep elbows fixed", tag:"4×10–12" },
+      { id:"ar3", name:"Concentration Curl", detail:"Peak contraction, slow", tag:"3×12" },
+      { id:"ar4", name:"Tricep Dips", detail:"Bodyweight or weighted", tag:"3×10–15" },
+      { id:"ar5", name:"Cable Curl (Low)", detail:"Supinate at top of movement", tag:"3×12" },
+      { id:"ar6", name:"Cable Pushdown (Bar)", detail:"Elbows locked at sides", tag:"3×12" },
+      { id:"ar7", name:"Reverse Curl", detail:"Brachialis and brachioradialis", tag:"3×12" },
+      { id:"ar8", name:"Wrist Curl (Dumbbell)", detail:"Forearm on bench, full ROM", tag:"3×15" },
+      { id:"ar9", name:"Farmer Carry", detail:"Heavy dumbbells, 30–40m walk", tag:"3×30m" },
+    ]
+  },
+  {
+    id: "abs",
+    category: "Core Day",
+    title: "Abs & Core",
+    desc: "Full core development — rectus abdominis, obliques, transverse abs, and lower back.",
+    icon: "🔥",
+    color: "#00d4aa",
+    badges: ["Core","Definition"],
+    day: "Any",
+    exercises: [
+      { id:"ab1", name:"Hanging Leg Raise", detail:"Control the swing, full raise", tag:"4×12–15" },
+      { id:"ab2", name:"Cable Crunch", detail:"Round spine, contract hard", tag:"3×15–20" },
+      { id:"ab3", name:"Ab Wheel Rollout", detail:"Keep hips low, controlled return", tag:"3×10–12" },
+      { id:"ab4", name:"Plank", detail:"Hollow body, squeeze everything", tag:"3×45–60s" },
+      { id:"ab5", name:"Bicycle Crunch", detail:"Slow and deliberate, not fast", tag:"3×20" },
+      { id:"ab6", name:"Russian Twist", detail:"Weight optional, rotate fully", tag:"3×20" },
+      { id:"ab7", name:"Side Plank", detail:"Hips up, don't let them drop", tag:"2×30s each" },
+      { id:"ab8", name:"Dead Bug", detail:"Lower back flat to floor", tag:"3×10 each" },
+      { id:"ab9", name:"Dragon Flag", detail:"Advanced — full body tension", tag:"3×6–8" },
+    ]
+  },
+  {
+    id: "cardio",
+    category: "Cardio",
+    title: "Cardio & Conditioning",
+    desc: "Structured cardio and conditioning work to build endurance and accelerate fat loss.",
+    icon: "🏃",
+    color: "#ffd60a",
+    badges: ["Endurance","Fat Loss"],
+    day: "WED",
+    exercises: [
+      { id:"ca1", name:"Treadmill Incline Walk", detail:"10% incline, 3.5–4.0 mph, steady state", tag:"20–30 min" },
+      { id:"ca2", name:"Stationary Bike HIIT", detail:"30s sprint / 90s rest intervals", tag:"10 rounds" },
+      { id:"ca3", name:"Jump Rope", detail:"Continuous or alternating intervals", tag:"5×2 min" },
+      { id:"ca4", name:"Rowing Machine", detail:"500m sprint efforts", tag:"5×500m" },
+      { id:"ca5", name:"Box Jumps", detail:"Soft landing, full hip extension", tag:"4×10" },
+      { id:"ca6", name:"Battle Ropes", detail:"Alternating waves, full effort", tag:"5×30s" },
+      { id:"ca7", name:"Sled Push / Pull", detail:"Drive through the ground", tag:"6×20m" },
+    ]
+  },
+  {
+    id: "full",
+    category: "Full Body",
+    title: "Full Body Power",
+    desc: "Compound-heavy full body session hitting every major muscle group with maximum efficiency.",
+    icon: "⚡",
+    color: "#ff6b9d",
+    badges: ["Strength","Full Body"],
+    day: "SAT",
+    exercises: [
+      { id:"fb1", name:"Power Clean", detail:"Explosive pull, catch in quarter squat", tag:"4×5" },
+      { id:"fb2", name:"Front Squat", detail:"Elbows high, upright torso", tag:"3×8" },
+      { id:"fb3", name:"Pull-up", detail:"Dead hang start, chin over bar", tag:"4×Max" },
+      { id:"fb4", name:"Push Press", detail:"Leg drive + press, lockout overhead", tag:"4×8" },
+      { id:"fb5", name:"Trap Bar Deadlift", detail:"Neutral spine, drive through heels", tag:"3×8" },
+      { id:"fb6", name:"Dumbbell Row (Each Side)", detail:"Chest-supported or bent over", tag:"3×10" },
+      { id:"fb7", name:"Bulgarian Split Squat", detail:"Rear foot elevated, deep range", tag:"3×10 each" },
+      { id:"fb8", name:"Pallof Press", detail:"Anti-rotation core stability", tag:"3×12 each" },
+    ]
+  }
+];
+
+const SCHEDULE = [
+  { day:"MON", label:"Chest\n& Tris", workoutId:"chest" },
+  { day:"TUE", label:"Back\n& Bis", workoutId:"back" },
+  { day:"WED", label:"Legs\n+ Cardio", workoutId:"legs", alt:"cardio" },
+  { day:"THU", label:"Shoulders\n& Traps", workoutId:"shoulders" },
+  { day:"FRI", label:"Arms\n& Forearms", workoutId:"arms" },
+  { day:"SAT", label:"Full\nBody", workoutId:"full" },
+  { day:"SUN", label:"Rest\n& Recover", rest:true },
+];
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+const STORAGE_KEY = "forge_v1";
+let checked = new Set();
+try {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) checked = new Set(JSON.parse(raw));
+} catch(e){}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked])); } catch(e){}
+}
+
+const ALL_IDS = WORKOUTS.flatMap(w => w.exercises.map(e => e.id));
+
+// ─────────────────────────────────────────────
+//  BUILD UI
+// ─────────────────────────────────────────────
+document.getElementById("hsExercises").textContent = ALL_IDS.length;
+
+// Schedule
+const schedGrid = document.getElementById("scheduleGrid");
+SCHEDULE.forEach(s => {
+  const div = document.createElement("div");
+  div.className = "day-card" + (s.rest ? " rest" : "");
+  div.id = "day-" + s.day;
+  if (!s.rest) div.onclick = () => {
+    const card = document.getElementById("card-" + s.workoutId);
+    if (card) { card.scrollIntoView({behavior:"smooth",block:"center"}); openCard(s.workoutId); }
+  };
+  div.innerHTML = `
+    <div class="day-name">${s.day}</div>
+    <div class="day-label" style="white-space:pre-line;font-size:13px">${s.label}</div>
+    <div class="day-dot"></div>
+  `;
+  schedGrid.appendChild(div);
+});
+
+// Workout cards
+const programGrid = document.getElementById("programGrid");
+WORKOUTS.forEach((w, wi) => {
+  const card = document.createElement("div");
+  card.className = "workout-card";
+  card.id = "card-" + w.id;
+  card.style.animationDelay = (wi * 0.04) + "s";
+
+  const doneCt = () => w.exercises.filter(e => checked.has(e.id)).length;
+  const pct = () => Math.round((doneCt() / w.exercises.length) * 100);
+
+  function buildCard() {
+    const dc = doneCt();
+    const pc = pct();
+    const isExpanded = card.classList.contains("expanded");
+
+    card.innerHTML = `
+      <div class="card-header" onclick="toggleCard('${w.id}')">
+        <div class="card-icon-wrap" style="background:${w.color}22">${w.icon}</div>
+        <div class="card-meta">
+          <div class="card-category" style="color:${w.color}">${w.category}</div>
+          <div class="card-title">${w.title}</div>
+          <div class="card-desc">${w.desc}</div>
+          <div class="card-badges">
+            ${w.badges.map(b=>`<span class="badge" style="color:${w.color};border-color:${w.color}44">${b}</span>`).join("")}
+            <span class="badge" style="color:var(--muted2);border-color:var(--border2)">${w.exercises.length} exercises</span>
+            <span class="badge" style="color:var(--muted2);border-color:var(--border2)">Day: ${w.day}</span>
+          </div>
+        </div>
+        <button class="card-toggle" onclick="event.stopPropagation();toggleCard('${w.id}')">▾</button>
+      </div>
+      <div class="card-progress">
+        <div class="cp-bar">
+          <div class="cp-fill" style="width:${pc}%;background:${w.color};box-shadow:${pc>0?`0 0 8px ${w.color}44`:'none'}"></div>
+        </div>
+        <span class="cp-label" style="color:${pc===100?w.color:'var(--muted)'}">${dc}/${w.exercises.length}</span>
+      </div>
+      <div class="exercises">
+        ${w.exercises.map(e => `
+          <button class="exercise-item${checked.has(e.id)?" done":""}" id="ex-${e.id}" onclick="toggleEx('${w.id}','${e.id}')">
+            <div class="ex-check" style="${checked.has(e.id)?`background:${w.color};border-color:${w.color};`:''}">
+              ${checked.has(e.id)?"✓":""}
+            </div>
+            <div class="ex-info">
+              <div class="ex-name">${e.name}</div>
+              <div class="ex-detail">${e.detail}</div>
+            </div>
+            <span class="ex-tag">${e.tag}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+
+    if (isExpanded) card.classList.add("expanded");
+  }
+
+  buildCard();
+  programGrid.appendChild(card);
+
+  // Store rebuild function
+  card._rebuild = buildCard;
+});
+
+// ─────────────────────────────────────────────
+//  INTERACTIONS
+// ─────────────────────────────────────────────
+function openCard(id) {
+  const card = document.getElementById("card-" + id);
+  if (card && !card.classList.contains("expanded")) {
+    card.classList.add("expanded");
+  }
+}
+
+function toggleCard(id) {
+  const card = document.getElementById("card-" + id);
+  if (card) card.classList.toggle("expanded");
+}
+
+function toggleEx(workoutId, exId) {
+  checked.has(exId) ? checked.delete(exId) : checked.add(exId);
+  save();
+
+  // Rebuild just this card
+  const card = document.getElementById("card-" + workoutId);
+  if (card && card._rebuild) card._rebuild();
+
+  updateGlobal();
+  updateSchedule();
+}
+
+function updateGlobal() {
+  const total = ALL_IDS.length;
+  const done = ALL_IDS.filter(id => checked.has(id)).length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById("globalFill").style.width = pct + "%";
+  document.getElementById("navDone").textContent = done;
+  document.getElementById("navPct").textContent = pct + "%";
+
+  if (pct === 100) {
+    const fl = document.getElementById("flashOverlay");
+    fl.classList.add("active");
+    setTimeout(() => fl.classList.remove("active"), 900);
+  }
+}
+
+function updateSchedule() {
+  WORKOUTS.forEach(w => {
+    const allDone = w.exercises.every(e => checked.has(e.id));
+    const schedDay = SCHEDULE.find(s => s.workoutId === w.id);
+    if (schedDay) {
+      const el = document.getElementById("day-" + schedDay.day);
+      if (el) el.classList.toggle("complete", allDone);
+    }
+  });
+}
+
+function resetAll() {
+  if (!confirm("Reset all progress?")) return;
+  checked.clear();
+  save();
+  WORKOUTS.forEach(w => {
+    const card = document.getElementById("card-" + w.id);
+    if (card && card._rebuild) card._rebuild();
+  });
+  updateGlobal();
+  updateSchedule();
+}
+
+// Init
+updateGlobal();
+updateSchedule();
+</script>
+</body>
+</html>
